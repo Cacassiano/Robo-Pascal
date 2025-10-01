@@ -13,27 +13,47 @@ sensor_dir = port.F
 
 cor_linha = color.YELLOW
 vel = 500
+dir_rot = 1
+rotacao = vel//10
 
 async def main():
     while True:
-        choose_dir()
+        await choose_dir()
 
-def choose_dir():
+async def choose_dir():
+    global rotacao
     if cs.color(sensor_mid) == cor_linha:
         mt.run(motor_dir, vel)
         mt.run(motor_esq, -vel)
+        rotacao = vel//4
+        dir_rot = 1
         return
     if cs.color(sensor_esq) == cor_linha:
         mt.run(motor_dir, vel)
+        dir_rot = -1
         mt.stop(motor_esq)
         light_matrix.write("esq")
+        rotacao = vel//4
         return
     if cs.color(sensor_dir) == cor_linha:
         mt.run(motor_esq, -vel)
         mt.stop(motor_dir)
         light_matrix.write("dir")
+        rotacao = vel//4
+        dir_rot = 1
         return
-    mt.stop(motor_dir)
-    mt.stop(motor_esq)
+    
+    rotation()
+    
+def rotation():
+    global rotacao
+
+    light_matrix.write("rotacao")
+
+    mt.run(motor_dir,rotacao*dir_rot)
+    mt.run(motor_esq,(vel*dir_rot))
+    rotacao += 10
+    if(rotacao >= vel):
+        rotacao = vel//4
 
 runloop.run(main())
